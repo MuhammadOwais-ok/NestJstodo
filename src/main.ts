@@ -14,7 +14,15 @@ async function bootstrap() {
     .setTitle('TODO API Documentation')
     .setDescription('API documentation for todo application')
     .setVersion('1.0')
-    .addBearerAuth()
+    .addBearerAuth({
+      type:"http",
+      scheme: "bearer",
+      bearerFormat: "JWT",
+      name: "JWT",
+      description:"Enter JWT token",
+      in: "header"
+    },
+       "JWT-auth",)
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

@@ -10,9 +10,9 @@ import { User } from "entities/user.entity";
 
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Todo,User])],
-    providers: [TodoService],
+    imports: [TypeOrmModule.forFeature([Todo, User])],
     controllers: [TodoController],
+    providers: [TodoService],
     exports: [TodoService]
 
 })

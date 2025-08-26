@@ -6,11 +6,7 @@ import {
 import { getSSLType } from 'utils/index';
 export class TypeORMConfig {
     static getPostgreSQLConfig(configService: ConfigService): TypeOrmModuleOptions {
-        console.log(process.env.POSTGRES_PASSWORD);
-        console.log(process.env.POSTGRES_HOST);
-        console.log(process.env.POSTGRES_PORT);
-        console.log(process.env.POSTGRES_USER);
-        console.log(process.env.POSTGRES_DATABASE);
+
         return {
             type: 'postgres',
             host: process.env.POSTGRES_HOST,

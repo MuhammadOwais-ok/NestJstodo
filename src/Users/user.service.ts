@@ -1,12 +1,14 @@
 
 import { ConflictException, HttpException, HttpStatus, Injectable, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { error } from "console";
+
 import { User } from "entities/user.entity";
 import { LoginDto } from "src/auth/dto/login.dto";
 import { SignUpdto } from "src/auth/dto/signup.dto";
 import { Repository } from "typeorm";
 import * as bcrypt from 'bcrypt'
+import { JwtService } from "@nestjs/jwt";
+import { v4 as uuidv4 } from 'uuid';
 
 
 
@@ -16,14 +18,15 @@ export class UserService {
   constructor(
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
-  ) {}
+    private jwtService: JwtService
+  ) { }
 
 
   async createUser({ email, password, ...rest }: SignUpdto) {
     try {
       const normalizedEmail = email.trim().toLowerCase();
 
-      
+
       const alreadyExists = await this.userRepo.exists({
         where: { email: normalizedEmail },
       });
@@ -40,48 +43,88 @@ export class UserService {
       });
       const saved = await this.userRepo.save(newUser);
 
-      
       const { password: _, ...safe } = saved;
       return {
         message: 'User created successfully',
         user: safe,
       };
     } catch (err) {
-   
-      if (err instanceof ConflictException) throw err;
-      throw new InternalServerErrorException('Could not create user');
+      throw new InternalServerErrorException('Internal Server Error');
     }
   }
 
- 
+
   async loginUser({ email, password }: LoginDto) {
     try {
       const normalizedEmail = email.trim().toLowerCase();
 
-     
+
       const user = await this.userRepo
         .createQueryBuilder('user')
-        .addSelect('user.password') 
+        .addSelect('user.password')
         .where('user.email = :email', { email: normalizedEmail })
         .getOne();
-        
-     
+
+
       if (!user) throw new UnauthorizedException('Invalid email or password');
 
       const ok = await bcrypt.compare(password, user.password);
       if (!ok) throw new UnauthorizedException('Invalid email or password');
 
       const { password: _, ...safe } = user;
+
+
+      const payload = { sub: user.id, email: user.email }
+      const token = this.jwtService.sign(payload)
       return {
         message: 'Logged in successfully',
         user: safe,
+        token
       };
     } catch (err) {
-      if (err instanceof UnauthorizedException) throw err;
-      throw new InternalServerErrorException('Could not logedIn');
+      
+      throw new InternalServerErrorException('Internal Server Error');
     }
   }
+
+
+
+  async forgetPassword({ email }: LoginDto) {
+
+
+    try {
+      const user = await this.userRepo.findOne({ where: { email } })
+      if (!user) {
+        throw new HttpException("User Not Found", HttpStatus.NOT_FOUND)
+
+      }
+      const resetToken = uuidv4()
+      const expiry = new Date(Date.now() + 15 * 60 * 1000)
+
+      user.reset_token = resetToken;
+      return{
+        message:"Password rest successfully",
+        expiry
+      }
+
+
+
+
+    } catch (error) {
+       
+      throw new InternalServerErrorException('internal server error');
+
+    }
+  }
+
+
+
+
+
 }
+
+
+
 
 
 

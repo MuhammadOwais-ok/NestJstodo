@@ -9,7 +9,7 @@ export class GlobalEntity {
 
     @CreateDateColumn()
     createdAtL: Date
-    
+
     @UpdateDateColumn()
     updateAt: Date
 }

@@ -11,15 +11,17 @@ import { Repository } from "typeorm";
 
 @Injectable()
 export class TodoService {
-    constructor(@InjectRepository(Todo)
-    private readonly todoRepo: Repository<Todo>,
+    constructor(
+        @InjectRepository(Todo)
+        private readonly todoRepo: Repository<Todo>,
+
         @InjectRepository(User)
         private readonly userRepo: Repository<User>
 
 
     ) { }
 
-    async createTodo(userId: number, { title, description }: TodoDto) {
+    async createTodo({ title, description }: TodoDto, userId?: number) {
         try {
 
 
@@ -41,14 +43,11 @@ export class TodoService {
             }
 
             const newTOdo = this.todoRepo.create({
-                title,
-                description,
+                title: title,
+                description: description,
                 user: { id: userId }
-
-
-
-
             })
+
             const saveTodo = await this.todoRepo.save(newTOdo)
 
             return {
@@ -63,7 +62,7 @@ export class TodoService {
     }
 
 
-    async getAllTodos(userId: number): Promise<TodoDto[]> {
+    async getAllTodos(userId?: number): Promise<TodoDto[]> {
         return this.todoRepo.find({
             where: { user: { id: userId } },
             relations: ["user"]
@@ -100,20 +99,20 @@ export class TodoService {
     }
 
 
-    async deleteTodo(todoId:number): Promise <{message:string}>{
-        const todo  = await this.todoRepo.findOne({
-            where: {id: todoId}
+    async deleteTodo(todoId: number) {
+        const todo = await this.todoRepo.findOne({
+            where: { id: todoId }
         })
 
         if (!todo) {
-            throw new HttpException("Todo Not Found",HttpStatus.NOT_FOUND)
-            
+            throw new HttpException("Todo Not Found", HttpStatus.NOT_FOUND)
+
         }
 
-        await  this.todoRepo.remove(todo)
+        await this.todoRepo.remove(todo)
 
 
-        return{
+        return {
             message: "todo deleted successfully"
         }
     }
@@ -124,5 +123,5 @@ export class TodoService {
 }
 
 
-// is working 
+
 

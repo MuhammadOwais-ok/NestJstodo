@@ -7,36 +7,39 @@ import { TodoService, } from "./todo.service";
 @Controller("todo")
 
 export class TodoController {
-    todoService: any;
-    constructor(TodoService: TodoService) { }
+
+    constructor(
+        private readonly todoService: TodoService
+    ) { }
 
 
-    @Post("createTodo:id")
+    @Post("createTodo")
     async createTodo
-        (@Param("userId") userId: Number,
-            @Body() todoDto: TodoDto
-
+        (
+            @Body() dto: TodoDto,
+            // @Param("userId") userId: number
         ) {
+      
 
-        return await this.todoService.createTodo(todoDto, userId)
+        return await this.todoService.createTodo(dto)
     }
 
 
 
-    @Get("getAllTodods:id")
+    @Get("getAllTodods")
 
-    async getTodoByUser(@Param("userId") userId: Number) {
-        return await this.todoService.getTodoByUser(userId)
+    async getTodoByUser() {
+        return await this.todoService.getAllTodos()
     }
 
 
 
 
-    @Put("updateTodo:id")
-    async updateTodobyUser(@Param("userId") userId: Number,
+    @Put("updateTodo:todoId")
+    async updateTodobyUser(@Param("todoId") todoId: number,
         @Body() todoDto: TodoDto
     ) {
-        return await this.todoService.updateTodobyUser(userId, todoDto)
+        return await this.todoService.updateTodo(todoId, todoDto)
     }
 
 
@@ -44,12 +47,12 @@ export class TodoController {
 
 
 
-    @Delete("deleteTodo:id")
+    @Delete("deleteTodo:todoId")
     async deleteTodoByUser
-        (@Param("userID") userId: Number,
-            @Body() todoDto: TodoDto
+        (@Param("todoId") todoId: number,
+
         ) {
-        return await this, this.todoService.deleteTodoByUser(userId, todoDto)
+        return await this.todoService.deleteTodo(todoId)
     }
 }
 

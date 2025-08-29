@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { Body, Controller, Post, Put } from "@nestjs/common";
 import { UserService } from "./user.service";
 import { LoginDto } from "src/auth/dto/login.dto";
 import { SignUpdto } from "src/auth/dto/signup.dto";
@@ -34,5 +34,9 @@ export class UserControler {
         return  await this.userService.loginUser(dto)
     }
 
+
+  
+
+    
     
 }

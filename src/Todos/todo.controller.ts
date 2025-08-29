@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, Request, UseGuards } from "@nestjs/common";
 import { TodoDto } from "src/auth/dto/todo.dto";
 import { TodoService, } from "./todo.service";
+import { JwtAuthGuard } from "src/auth/jwt.authguard";
 
 
 
@@ -12,17 +13,16 @@ export class TodoController {
         private readonly todoService: TodoService
     ) { }
 
-
+    @UseGuards(JwtAuthGuard)
     @Post("createTodo")
-    async createTodo
-        (
-            @Body() dto: TodoDto,
-            // @Param("userId") userId: number
-        ) {
-      
-
-        return await this.todoService.createTodo(dto)
+    async createTodo(@Body() dto: TodoDto, @Request() req)   
+    {
+        const userId: number = req.user.id; 
+        return await this.todoService.createTodo(dto, userId);
     }
+
+
+
 
 
 

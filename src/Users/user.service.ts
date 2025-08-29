@@ -1,5 +1,5 @@
 
-import { ConflictException, HttpException, HttpStatus, Injectable, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
+import { ConflictException, HttpException, HttpStatus, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 
 import { User } from "entities/user.entity";
@@ -18,17 +18,15 @@ export class UserService {
   constructor(
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
-    private jwtService: JwtService
+    private readonly jwtService: JwtService
   ) { }
 
 
   async createUser({ email, password, ...rest }: SignUpdto) {
     try {
-      const normalizedEmail = email.trim().toLowerCase();
-
-
+  
       const alreadyExists = await this.userRepo.exists({
-        where: { email: normalizedEmail },
+        where: { email: email.trim().toLowerCase() },
       });
       if (alreadyExists) {
         throw new ConflictException('User already exists');
@@ -38,7 +36,7 @@ export class UserService {
 
       const newUser = this.userRepo.create({
         ...rest,
-        email: normalizedEmail,
+        email,
         password: hash,
       });
       const saved = await this.userRepo.save(newUser);
@@ -56,35 +54,33 @@ export class UserService {
 
   async loginUser({ email, password }: LoginDto) {
     try {
-      const normalizedEmail = email.trim().toLowerCase();
+     
+      const user = await this.userRepo.findOne({where:{email:email.toLowerCase()}
+    });
+       
+      
 
-
-      const user = await this.userRepo
-        .createQueryBuilder('user')
-        .addSelect('user.password')
-        .where('user.email = :email', { email: normalizedEmail })
-        .getOne();
-
-
-      if (!user) throw new UnauthorizedException('Invalid email or password');
+      if (!user) throw new NotFoundException("invalid email or password")
 
       const ok = await bcrypt.compare(password, user.password);
+
+      
       if (!ok) throw new UnauthorizedException('Invalid email or password');
 
       const { password: _, ...safe } = user;
 
 
-      const payload = { sub: user.id, email: user.email }
+      const payload = { id: user.id, email: user.email }
       const token = this.jwtService.sign(payload)
       return {
         message: 'Logged in successfully',
         user: safe,
         token
       };
-    } catch (err) {
-      
-      throw new InternalServerErrorException('Internal Server Error');
-    }
+    } catch (error)
+     {
+      throw new InternalServerErrorException("Internal Sever Error")
+     }
   }
 
 

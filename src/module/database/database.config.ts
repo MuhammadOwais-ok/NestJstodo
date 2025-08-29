@@ -17,7 +17,9 @@ export class TypeORMConfig {
             synchronize: true,
             autoLoadEntities: true,
             ssl: getSSLType(process.env.POSTGRES_SSL!),
+            
         };
+        
     }
 }
 export const PostgreSQLConfig: TypeOrmModuleAsyncOptions = {

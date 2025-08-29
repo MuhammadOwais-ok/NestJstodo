@@ -2,6 +2,7 @@ import { HttpException, HttpStatus, Injectable, InternalServerErrorException, Re
 import { InjectRepository } from "@nestjs/typeorm";
 import { Todo } from "entities/todo.entity";
 import { User } from "entities/user.entity";
+import { todo } from "node:test";
 
 import { TodoDto } from "src/auth/dto/todo.dto";
 
@@ -14,28 +15,31 @@ export class TodoService {
     constructor(
         @InjectRepository(Todo)
         private readonly todoRepo: Repository<Todo>,
-
-        @InjectRepository(User)
+  
+        @InjectRepository(User) 
         private readonly userRepo: Repository<User>
 
 
     ) { }
-
-    async createTodo({ title, description }: TodoDto, userId?: number) {
+    async createTodo({ title, description }: TodoDto, userId: number){
         try {
 
 
             if (!title) {
                 throw new HttpException("title is required", HttpStatus.BAD_REQUEST)
 
-            }
+            }  
 
             if (!description) {
                 throw new HttpException("description is required", HttpStatus.BAD_REQUEST)
 
             }
 
-            const user = await this.userRepo.findOne({ where: { id: userId } })
+            const user = await this.userRepo.findOne({where:{id:userId}})
+              
+            
+          
+            
 
             if (!user) {
                 throw new HttpException("User Not Found", HttpStatus.NOT_FOUND)
@@ -43,20 +47,26 @@ export class TodoService {
             }
 
             const newTOdo = this.todoRepo.create({
-                title: title,
-                description: description,
-                user: { id: userId }
-            })
+                title,
+                description,
+                user
+                
+            });
+          
+           
 
             const saveTodo = await this.todoRepo.save(newTOdo)
+            
+            
 
             return {
                 message: "Todo created successfully",
-                saveTodo
+                todo:saveTodo
+               
             }
 
         } catch (error) {
-            throw new InternalServerErrorException("could not create todo")
+            throw new InternalServerErrorException("Could not Create Todo")
 
         }
     }
@@ -70,7 +80,7 @@ export class TodoService {
     }
 
 
-    async updateTodo(
+        async updateTodo(
         todoId: number,
         dto: TodoDto
     ): Promise<{ message: string; todo: Todo }> {

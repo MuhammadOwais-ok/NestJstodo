@@ -7,23 +7,24 @@ import { Todo } from "./todo.entity";
 
 @Entity("users")
 export class User extends GlobalEntity {
-    @Column ({type: "varchar"})
+    @Column({ type: "varchar" })
     firstName: string;
 
-    @Column ({type: "varchar"})
+    @Column({ type: "varchar" })
     lastName: string;
 
-    @Column ({type: "varchar", unique:true})
+    @Column({ type: "varchar", unique: true })
     email: string;
 
-    @Column ({type: "varchar"})
+    @Column({ type: "varchar" })
     password: string;
-    @Column ({nullable: true})
+
+    @Column({ nullable: true })
     reset_token: string
 
-    @Column({nullable:true, type: "timestamp"})
+    @Column({ nullable: true, type: "timestamp" })
     reset_token_expiry: string
 
-    @OneToMany(()=>Todo,(todo)=> todo.user)
+    @OneToMany(() => Todo, (todo) => todo.user)
     todos: Todo[]
 }

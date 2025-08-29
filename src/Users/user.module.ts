@@ -4,6 +4,7 @@ import { User } from "entities/user.entity";
 import { Module } from "@nestjs/common";
 import { UserControler } from "./user.controller";
 import { JwtModule } from "@nestjs/jwt";
+import { JwtStrategy } from "src/auth/jwt.strategy";
 
 
 
@@ -11,12 +12,12 @@ import { JwtModule } from "@nestjs/jwt";
   imports: [
     TypeOrmModule.forFeature([User]), 
     JwtModule.register({
-      secret: 'yourSecretKey',        // put env variable in real apps
+      secret: 'JWT_SECRETKEY ',        // put env variable in real apps
       signOptions: { expiresIn: '1h' }
     }),
   ],
-  providers: [UserService],
+  providers: [UserService,JwtStrategy],
   controllers: [UserControler],
-  exports: [UserService],   // optional, if other modules need it
+  exports: [UserService,JwtModule],   // optional, if other modules need it
 })
-export class UserModule {}
+export class UserModule {} 

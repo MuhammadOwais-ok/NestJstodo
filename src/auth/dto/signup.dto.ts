@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, isString } from "class-validator";
+import { IsBooleanString, IsNotEmpty, IsString, isString } from "class-validator";
 import { LoginDto } from "./login.dto";
 import { ApiProperty } from "@nestjs/swagger";
 
@@ -20,6 +20,9 @@ export class SignUpdto extends LoginDto {
     @IsString()
     @IsNotEmpty()
     lastName: string
+
+
+
 
 
 }

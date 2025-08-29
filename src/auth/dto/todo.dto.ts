@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsNotEmpty, isNotEmpty, IsString, isString } from "class-validator";
-import { title } from "process";
+import { IsNotEmpty, IsNumber, IsString} from "class-validator";
+
 
 
 
@@ -19,4 +19,10 @@ export class TodoDto {
     description: string
 
 
+    // @ApiProperty()
+    // @IsNumber()
+    // @IsNotEmpty()
+    // userId: number
+
+    
 }

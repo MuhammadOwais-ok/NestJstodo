@@ -14,7 +14,15 @@ export class Todo extends GlobalEntity {
 
     @Column({ length: 500, })
     description: string
+    
+
+    @Column()
+    createdAt: Date;
+
 
     @ManyToOne(() => User, (user) => user.todos, { cascade: true, onDelete: "CASCADE" })
     user: User
 }
+
+
+    

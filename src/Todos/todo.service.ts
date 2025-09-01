@@ -13,14 +13,10 @@ import { Repository } from "typeorm";
 @Injectable()
 export class TodoService {
     constructor(
-        @InjectRepository(Todo)
-        private readonly todoRepo: Repository<Todo>,
+        @InjectRepository(Todo) private readonly todoRepo: Repository<Todo>,
   
-        @InjectRepository(User) 
-        private readonly userRepo: Repository<User>
-
-
-    ) { }
+        @InjectRepository(User) private readonly userRepo: Repository<User>
+    ) {}
     async createTodo({ title, description }: TodoDto, userId: number){
         try {
 
@@ -34,31 +30,25 @@ export class TodoService {
                 throw new HttpException("description is required", HttpStatus.BAD_REQUEST)
 
             }
-
+   
             const user = await this.userRepo.findOne({where:{id:userId}})
+            console.log(user);
+           
               
-            
-          
-            
-
             if (!user) {
                 throw new HttpException("User Not Found", HttpStatus.NOT_FOUND)
 
             }
-
-            const newTOdo = this.todoRepo.create({
+            const newTOdo = this.todoRepo.create({ 
                 title,
                 description,
                 user
                 
             });
+            console.log(newTOdo);
+         
           
-           
-
             const saveTodo = await this.todoRepo.save(newTOdo)
-            
-            
-
             return {
                 message: "Todo created successfully",
                 todo:saveTodo

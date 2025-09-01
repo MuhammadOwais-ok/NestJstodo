@@ -19,7 +19,7 @@ async function bootstrap() {
       scheme: "bearer",
       bearerFormat: "JWT",
       name: "JWT",
-      description:"Enter JWT token",
+      description:"JWT_SECRETKEY",
       in: "header"
     },
        "JWT-auth",)
@@ -30,6 +30,7 @@ async function bootstrap() {
 
 
   await app.listen(process.env.PORT ?? 3353);
+  
   
 }
   

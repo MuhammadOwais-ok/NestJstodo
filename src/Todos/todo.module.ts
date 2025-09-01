@@ -4,6 +4,7 @@ import { Todo } from "entities/todo.entity";
 import { TodoController } from "./todo.controller";
 import { TodoService } from "./todo.service";
 import { User } from "entities/user.entity";
+import { JwtService } from "@nestjs/jwt";
 
 
 
@@ -13,7 +14,7 @@ import { User } from "entities/user.entity";
 @Module({
     imports: [TypeOrmModule.forFeature([Todo, User])],
     controllers: [TodoController],
-    providers: [TodoService], 
+    providers: [TodoService,JwtService], 
     exports: [TodoService]
 
 })

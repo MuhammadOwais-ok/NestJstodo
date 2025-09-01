@@ -15,14 +15,11 @@ import { UserModule } from './Users/user.module';
   imports: [TypeOrmModule.forRootAsync(PostgreSQLConfig),
   ConfigModule.forRoot({ isGlobal: true }),
   TodoModule,
-  UserModule,
-  JwtModule.register({
-    secret: process.env.JWT_SECRETKEY || "secret Key",
-    signOptions: { expiresIn: "1h" }
-  })
+  UserModule
+  
   ],
-  providers: [JwtService],
-  controllers: [UserControler],
+  providers: [],
+  controllers: [],
   exports: []
 
 

@@ -9,6 +9,7 @@ import { Repository } from "typeorm";
 import * as bcrypt from 'bcrypt'
 import { JwtService } from "@nestjs/jwt";
 import { v4 as uuidv4 } from 'uuid';
+import { ConfigService } from "@nestjs/config";
 
 
 
@@ -18,14 +19,15 @@ export class UserService {
   constructor(
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
-    private readonly jwtService: JwtService
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
   ) { }
 
 
   async createUser({ email, password, ...rest }: SignUpdto) {
     try {
-  
-      const alreadyExists = await this.userRepo.exists({
+
+      const alreadyExists = await this.userRepo.findOne({
         where: { email: email.trim().toLowerCase() },
       });
       if (alreadyExists) {
@@ -41,12 +43,18 @@ export class UserService {
       });
       const saved = await this.userRepo.save(newUser);
 
+      const payload = { sub: saved.id, email: saved.email }
+
+      const token = this.jwtService.sign(payload, { secret: this.configService.get('JWT_SECRETKEY') })
+
+
       const { password: _, ...safe } = saved;
       return {
         message: 'User created successfully',
         user: safe,
+        token
       };
-    } catch (err) {
+    } catch (error) {
       throw new InternalServerErrorException('Internal Server Error');
     }
   }
@@ -54,33 +62,34 @@ export class UserService {
 
   async loginUser({ email, password }: LoginDto) {
     try {
-     
-      const user = await this.userRepo.findOne({where:{email:email.toLowerCase()}
-    });
-       
-      
 
+      
+      const user = await this.userRepo.findOne({
+        where: { email: email.toLowerCase() }
+      });
+ 
+
+ 
       if (!user) throw new NotFoundException("invalid email or password")
 
       const ok = await bcrypt.compare(password, user.password);
 
-      
+ 
       if (!ok) throw new UnauthorizedException('Invalid email or password');
 
       const { password: _, ...safe } = user;
 
 
       const payload = { id: user.id, email: user.email }
-      const token = this.jwtService.sign(payload)
+      const token = this.jwtService.sign(payload, { secret: this.configService.get('JWT_SECRETKEY') })
       return {
         message: 'Logged in successfully',
         user: safe,
         token
       };
-    } catch (error)
-     {
+    } catch (error) {
       throw new InternalServerErrorException("Internal Sever Error")
-     }
+    }
   }
 
 
@@ -98,8 +107,8 @@ export class UserService {
       const expiry = new Date(Date.now() + 15 * 60 * 1000)
 
       user.reset_token = resetToken;
-      return{
-        message:"Password rest successfully",
+      return {
+        message: "Password rest successfully",
         expiry
       }
 
@@ -107,7 +116,7 @@ export class UserService {
 
 
     } catch (error) {
-       
+
       throw new InternalServerErrorException('internal server error');
 
     }

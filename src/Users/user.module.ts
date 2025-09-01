@@ -18,6 +18,6 @@ import { JwtStrategy } from "src/auth/jwt.strategy";
   ],
   providers: [UserService,JwtStrategy],
   controllers: [UserControler],
-  exports: [UserService,JwtModule],   // optional, if other modules need it
+  exports: [UserService,],   // optional, if other modules need it
 })
 export class UserModule {} 

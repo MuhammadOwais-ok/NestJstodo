@@ -16,7 +16,7 @@ export class UserControler {
 
     ){}
 
-    @Post('/SignUp')
+    @Post('/signUp')
 
     async SignUp(
         @Body() dto: SignUpdto
